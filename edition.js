@@ -100,3 +100,33 @@
     update();
   }
 })();
+/* Each arm has twenty strips. The filled count comes from the study table. */
+(() => {
+  const chart = document.querySelector('[data-ratings]');
+  if (!chart) return;
+  const tabs = chart.querySelector('.ticks');
+  const controls = [...tabs.querySelectorAll('button')];
+  const groups = [0,1].map(i => ({
+    output: chart.querySelector('[data-val="'+i+'"]'),
+    strips: [...chart.querySelectorAll('.arm-'+i+' .strip')]
+  }));
+  let active = 0;
+  function choose(index) {
+    active = (index + controls.length) % controls.length;
+    const {a,b,title} = controls[active].dataset;
+    chart.querySelector('.dial-title').textContent=title;
+    chart.querySelector('[data-subject]').textContent=title+', ratings of 4 or 5 out of 5.';
+    groups.forEach(({output,strips},i) => {
+      const count = Number(i ? b : a);
+      output.textContent = count;
+      strips.forEach((item,j)=>item.classList.toggle('lit',j<count));
+    });
+    controls.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===active)));
+  }
+  controls.forEach((button,i)=>button.addEventListener('click',()=>choose(i)));
+  for(const step of chart.querySelectorAll('[data-spin]')) {
+    step.addEventListener('click',()=>choose(active+Number(step.dataset.spin)));
+    step.hidden = false;
+  }
+  tabs.hidden=false;
+})();
